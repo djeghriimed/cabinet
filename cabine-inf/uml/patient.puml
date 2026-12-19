@@ -1,0 +1,74 @@
+@startuml
+' 6.2.2 : diagramme UML de la fiche patient (types de patient.xsd, sans namespace)
+set namespaceSeparator none
+skinparam classAttributeIconSize 0
+hide circle
+hide empty members
+
+package "http://www.w3.org/2001/XMLSchema" {
+    class string
+}
+
+' la racine
+note "<<racine>> patient" as R1
+R1 .. Patient
+
+' types complexes
+class Patient {
+    -nom: xsd:string
+    -prénom: xsd:string
+    -sexe: Sexe
+    -naissance: xsd:date
+    -numéroSS: NumeroSecu
+    -adresse: Adresse
+    -visite: Visite
+}
+
+class Visite {
+    -intervenant: Intervenant
+    -acte: xsd:string [0..*]
+    -date: xsd:date
+}
+
+class Intervenant {
+    -nom: xsd:string
+    -prénom: xsd:string
+}
+
+class Adresse {
+    -étage: xsd:int [0..1]
+    -numéro: xsd:positiveInteger [0..1]
+    -rue: xsd:string
+    -codePostal: CodePostal
+    -ville: xsd:string
+}
+
+' types simples (restrictions)
+class NumeroSecu <<pattern>> {
+    [12][0-9]{14}
+}
+
+class Sexe <<enumeration>> {
+    M
+    F
+}
+
+class CodePostal <<pattern>> {
+    \d{5}
+}
+
+' compositions
+Patient *-- Adresse : adresse
+Patient *-- "0..*" Visite : visite
+Visite *-- "0..1" Intervenant : intervenant
+
+Patient *-- Sexe : sexe
+Patient *-- NumeroSecu : numéroSS
+Adresse *-- CodePostal : codePostal
+
+' restrictions de string
+string <|-- NumeroSecu
+string <|-- Sexe
+string <|-- CodePostal
+
+@enduml

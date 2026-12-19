@@ -1,0 +1,119 @@
+@startuml
+' 5.2 : diagramme UML du cabinet (types de cabinet.xsd)
+set namespaceSeparator none
+skinparam classAttributeIconSize 0
+hide circle
+hide empty members
+
+package "http://www.w3.org/2001/XMLSchema" {
+    class string
+}
+
+package "http://www.univ-grenoble-alpes.fr/l3miage/medical" {
+
+    ' les racines possibles
+    note "<<racine>> cabinet" as R1
+    note "<<racine>> adresse" as R2
+    note "<<racine>> infirmier" as R3
+    note "<<racine>> infirmiers" as R4
+    R1 .. Cabinet
+    R2 .. Adresse
+    R3 .. Infirmier
+    R4 .. Infirmiers
+
+    ' types complexes
+    class Cabinet {
+        -nom: xsd:string
+        -adresse: Adresse
+        -infirmiers: Infirmiers
+        -patients: Patients
+    }
+
+    class Infirmiers {
+        -infirmier: Infirmier
+    }
+
+    class Infirmier {
+        -nom: xsd:string
+        -prénom: xsd:string
+        -photo: xsd:anyURI
+        -id: IdInfirmier
+    }
+
+    class Patients {
+        -patient: Patient
+    }
+
+    class Patient {
+        -nom: xsd:string
+        -prénom: xsd:string
+        -sexe: Sexe
+        -naissance: xsd:date
+        -numéro: NumeroSecu
+        -adresse: Adresse
+        -visite: Visite
+    }
+
+    class Visite {
+        -acte: Acte
+        -date: xsd:date
+        -intervenant: IdInfirmier
+    }
+
+    class Acte {
+        -id: xsd:positiveInteger
+    }
+
+    class Adresse {
+        -étage: xsd:int [0..1]
+        -numéro: xsd:positiveInteger [0..1]
+        -rue: xsd:string
+        -codePostal: CodePostal
+        -ville: xsd:string
+    }
+
+    ' types simples (restrictions)
+    class NumeroSecu <<pattern>> {
+        [12][0-9]{14}
+    }
+
+    class Sexe <<enumeration>> {
+        M
+        F
+    }
+
+    class CodePostal <<pattern>> {
+        \d{5}
+    }
+
+    class IdInfirmier <<pattern>> {
+        \d{3}
+    }
+
+    ' compositions
+    Cabinet *-- Adresse : adresse
+    Cabinet *-- Infirmiers : infirmiers
+    Cabinet *-- Patients : patients
+    Infirmiers *-- "1..*" Infirmier : infirmier
+    Patients *-- "0..*" Patient : patient
+    Patient *-- Adresse : adresse
+    Patient *-- "0..*" Visite : visite
+    Visite *-- "0..*" Acte : acte
+
+    Infirmier *-- IdInfirmier : id
+    Patient *-- Sexe : sexe
+    Patient *-- NumeroSecu : numéro
+    Adresse *-- CodePostal : codePostal
+    Visite *-- "0..1" IdInfirmier : intervenant
+
+    ' l'intervenant d'une visite est l'id d'un infirmier (keyref)
+    Visite ..> Infirmier : intervenant
+}
+
+' restrictions de string
+string <|-- NumeroSecu
+string <|-- Sexe
+string <|-- CodePostal
+string <|-- IdInfirmier
+
+@enduml

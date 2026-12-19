@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+   pour verifier la fiche d'un patient créée par patient_xml.xsl
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           elementFormDefault="qualified"
+    >
+
+     <!-- l'element Racine -->
+    <xs:element name="patient" type="Patient" />
+
+    <!-- type Patient -->
+    <xs:complexType name="Patient">
+        <xs:sequence>
+            <xs:element name="nom" type="xs:string" />
+            <xs:element name="prénom" type="xs:string" />
+            <xs:element name="sexe" type="Sexe" />
+            <xs:element name="naissance" type="xs:date" />
+            <xs:element name="numéroSS" type="NumeroSecu" />
+            <xs:element name="adresse" type="Adresse" />
+            <xs:element name="visite" type="Visite" minOccurs="0" maxOccurs="unbounded" />
+        </xs:sequence>
+    </xs:complexType>
+
+    <!-- type Visite -->
+    <xs:complexType name="Visite">
+        <xs:sequence>
+            <xs:element name="intervenant" type="Intervenant" minOccurs="0" />
+            <xs:element name="acte" type="xs:string" minOccurs="0" maxOccurs="unbounded" />
+        </xs:sequence>
+        <xs:attribute name="date" type="xs:date" use="required" />
+    </xs:complexType>
+
+    <!-- type Intervenant-->
+    <xs:complexType name="Intervenant">
+        <xs:sequence>
+            <xs:element name="nom" type="xs:string" />
+            <xs:element name="prénom" type="xs:string" />
+        </xs:sequence>
+    </xs:complexType>
+
+    <!-- type adresse-->
+    <xs:complexType name="Adresse">
+        <xs:sequence>
+            <xs:element name="étage" type="xs:int" minOccurs="0" />
+            <xs:element name="numéro" type="xs:positiveInteger" minOccurs="0" />
+            <xs:element name="rue" type="xs:string" />
+            <xs:element name="codePostal" type="CodePostal" />
+            <xs:element name="ville" type="xs:string" />
+        </xs:sequence>
+    </xs:complexType>
+
+    <!-- le code postal -->
+    <xs:simpleType name="CodePostal">
+        <xs:restriction base="xs:string">
+            <xs:pattern value="\d{5}" />
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- the type NSS -->
+    <xs:simpleType name="NumeroSecu">
+        <xs:restriction base="xs:string">
+            <xs:pattern value="[12][0-9]{14}" />
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- type sex must be just M or F -->
+    <xs:simpleType name="Sexe">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="M" />
+            <xs:enumeration value="F" />
+        </xs:restriction>
+    </xs:simpleType>
+
+</xs:schema>
